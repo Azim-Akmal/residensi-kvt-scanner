@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.8.2.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="00:00:00"/>
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin: 0.79in }
+		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
+		pre { font-size: 10pt; font-family: "Liberation Mono", monospace; background: transparent }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre>
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;RESIDENSI KVT - QR Scanner&lt;/title&gt;
+
+  &lt;script src=&quot;https://unpkg.com/html5-qrcode&quot;&gt;&lt;/script&gt;
+
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f3f6fa;
+      color: #142d4e;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 25px auto;
+      background: white;
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px #142d4e12;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 16px;
+      background: #f3f6fa;
+      border-radius: 10px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f3f6fa;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #142d4e;
+      color: white;
+    }
+
+    .secondary {
+      background: #e8eef6;
+      color: #142d4e;
+    }
+
+    .small {
+      color: #64748b;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 18px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+  &lt;main class=&quot;container&quot;&gt;
+    &lt;h1&gt;RESIDENSI KVT&lt;/h1&gt;
+    &lt;p class=&quot;subtitle&quot;&gt;External Student QR Verification Scanner&lt;/p&gt;
+
+    &lt;div id=&quot;reader&quot;&gt;&lt;/div&gt;
+
+    &lt;div id=&quot;status&quot; class=&quot;status&quot;&gt;
+      Connecting to RESIDENSI KVT...
+    &lt;/div&gt;
+
+    &lt;div id=&quot;result&quot;&gt;&lt;/div&gt;
+
+    &lt;button id=&quot;startBtn&quot; class=&quot;primary&quot; hidden&gt;
+      Start Camera
+    &lt;/button&gt;
+
+    &lt;button id=&quot;stopBtn&quot; class=&quot;secondary&quot; hidden&gt;
+      Stop Camera
+    &lt;/button&gt;
+
+    &lt;p class=&quot;small&quot;&gt;
+      KOLEJ VOKASIONAL TAWAU · RESIDENSI KVT
+    &lt;/p&gt;
+  &lt;/main&gt;
+
+&lt;script&gt;
+  const params = new URLSearchParams(location.search);
+  const parentOrigin = params.get('parentOrigin');
+
+  let scanner = null;
+  let busy = false;
+  let cameraRunning = false;
+  let connected = false;
+
+  const statusBox = document.getElementById('status');
+  const resultBox = document.getElementById('result');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+
+  function setStatus(message) {
+    statusBox.textContent = message;
+  }
+
+  function showResult(result) {
+    resultBox.replaceChildren();
+
+    const card = document.createElement('div');
+    card.className = 'result ' +
+      (result.allowed ? 'success' : 'error');
+
+    const heading = document.createElement('h2');
+    heading.textContent = result.message || 'Scan completed';
+    card.appendChild(heading);
+
+    const s = result.student || {};
+    const details = [
+      s.name,
+      s.studentId,
+      s.className,
+      s.block ? 'Block ' + s.block : '',
+      s.room ? 'Room ' + s.room : '',
+      result.outing &amp;&amp; result.outing.destination
+        ? 'Destination: ' + result.outing.destination : '',
+      result.outing &amp;&amp; result.outing.expectedReturn
+        ? 'Expected return: ' + result.outing.expectedReturn : ''
+    ].filter(Boolean);
+
+    details.forEach(value =&gt; {
+      const p = document.createElement('p');
+      p.textContent = value;
+      card.appendChild(p);
+    });
+
+    const note = document.createElement('p');
+    note.textContent =
+      'Please visually verify the student identity and result.';
+    card.appendChild(note);
+
+    resultBox.appendChild(card);
+  }
+
+  function validateConnection() {
+    if (!window.opener || window.opener.closed) {
+      setStatus('Please open this scanner from the RESIDENSI KVT web app.');
+      return false;
+    }
+
+    if (!parentOrigin) {
+      setStatus('Missing parent application address.');
+      return false;
+    }
+
+    try {
+      const u = new URL(parentOrigin);
+      const validHost =
+        u.hostname === 'script.google.com' ||
+        u.hostname.endsWith('.googleusercontent.com');
+
+      if (u.protocol !== 'https:' || !validHost) {
+        setStatus('Invalid RESIDENSI KVT application address.');
+        return false;
+      }
+    } catch (e) {
+      setStatus('Invalid parent application address.');
+      return false;
+    }
+
+    connected = true;
+    setStatus('Connected. Preparing camera...');
+    return true;
+  }
+
+  function sendScan(qrToken) {
+    if (!connected || !window.opener || busy) return;
+
+    busy = true;
+    setStatus('QR detected. Verifying student...');
+
+    window.opener.postMessage({
+      type: 'RESIDENSI_KVT_SCAN',
+      requestId: String(Date.now()),
+      qrToken: qrToken
+    }, parentOrigin);
+  }
+
+  window.addEventListener('message', event =&gt; {
+    if (event.origin !== parentOrigin) return;
+    if (event.source !== window.opener) return;
+
+    const data = event.data || {};
+
+    if (data.type !== 'RESIDENSI_KVT_SCAN_RESULT') return;
+
+    busy = false;
+
+    if (data.result) {
+      showResult(data.result);
+      setStatus('Verification completed. Ready for next scan.');
+    } else {
+      setStatus('No verification result received.');
+    }
+  });
+
+  async function startCamera() {
+    if (cameraRunning) return;
+
+    try {
+      if (!window.Html5Qrcode) {
+        throw new Error('QR scanner library could not load.');
+      }
+
+      if (!validateConnection()) return;
+
+      scanner = scanner || new Html5Qrcode('reader');
+
+      const cameras = await Html5Qrcode.getCameras();
+
+      if (!cameras || !cameras.length) {
+        throw new Error('No camera found on this device.');
+      }
+
+      const camera =
+        cameras.find(c =&gt; /back|rear|environment/i.test(c.label)) ||
+        cameras[0];
+
+      await scanner.start(
+        camera.id,
+        {
+          fps: 10,
+          qrbox: { width: 230, height: 230 }
+        },
+        decodedText =&gt; {
+          if (busy) return;
+
+          const qrToken = String(decodedText || '').trim();
+
+          if (!qrToken) return;
+
+          sendScan(qrToken);
+        },
+        () =&gt; {}
+      );
+
+      cameraRunning = true;
+      startBtn.hidden = true;
+      stopBtn.hidden = false;
+      setStatus('Camera ready. Scan a student QR card.');
+    } catch (error) {
+      cameraRunning = false;
+      setStatus('Camera error: ' + (error.message || error));
+      startBtn.hidden = false;
+    }
+  }
+
+  async function stopCamera() {
+    if (!scanner || !cameraRunning) return;
+
+    try {
+      await scanner.stop();
+      cameraRunning = false;
+      stopBtn.hidden = true;
+      startBtn.hidden = false;
+      setStatus('Camera stopped.');
+    } catch (error) {
+      setStatus('Unable to stop camera: ' + error.message);
+    }
+  }
+
+  startBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', stopCamera);
+
+  window.addEventListener('beforeunload', () =&gt; {
+    if (scanner &amp;&amp; cameraRunning) {
+      scanner.stop().catch(() =&gt; {});
+    }
+  });
+
+  if (validateConnection()) {
+    startBtn.hidden = false;
+    setStatus('Connected to RESIDENSI KVT. Tap Start Camera.');
+  }
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</body>
+</html>
