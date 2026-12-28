@@ -1,28 +1,14 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-	<title></title>
-	<meta name="generator" content="LibreOffice 26.8.2.2 (Linux)"/>
-	<meta name="created" content="00:00:00"/>
-	<meta name="changed" content="00:00:00"/>
-	<style type="text/css">
-		@page { size: 8.27in 11.69in; margin: 0.79in }
-		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
-		pre { font-size: 10pt; font-family: "Liberation Mono", monospace; background: transparent }
-	</style>
-</head>
-<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre>
-&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;
-  &lt;meta charset=&quot;UTF-8&quot;&gt;
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-  &lt;title&gt;RESIDENSI KVT - QR Scanner&lt;/title&gt;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESIDENSI KVT - QR Scanner</title>
 
-  &lt;script src=&quot;https://unpkg.com/html5-qrcode&quot;&gt;&lt;/script&gt;
+  <script src="https://unpkg.com/html5-qrcode"></script>
 
-  &lt;style&gt;
+  <style>
     * { box-sizing: border-box; }
 
     body {
@@ -114,36 +100,36 @@
       text-align: center;
       margin-top: 18px;
     }
-  &lt;/style&gt;
-&lt;/head&gt;
+  </style>
+</head>
 
-&lt;body&gt;
-  &lt;main class=&quot;container&quot;&gt;
-    &lt;h1&gt;RESIDENSI KVT&lt;/h1&gt;
-    &lt;p class=&quot;subtitle&quot;&gt;External Student QR Verification Scanner&lt;/p&gt;
+<body>
+  <main class="container">
+    <h1>RESIDENSI KVT</h1>
+    <p class="subtitle">External Student QR Verification Scanner</p>
 
-    &lt;div id=&quot;reader&quot;&gt;&lt;/div&gt;
+    <div id="reader"></div>
 
-    &lt;div id=&quot;status&quot; class=&quot;status&quot;&gt;
+    <div id="status" class="status">
       Connecting to RESIDENSI KVT...
-    &lt;/div&gt;
+    </div>
 
-    &lt;div id=&quot;result&quot;&gt;&lt;/div&gt;
+    <div id="result"></div>
 
-    &lt;button id=&quot;startBtn&quot; class=&quot;primary&quot; hidden&gt;
+    <button id="startBtn" class="primary" hidden>
       Start Camera
-    &lt;/button&gt;
+    </button>
 
-    &lt;button id=&quot;stopBtn&quot; class=&quot;secondary&quot; hidden&gt;
+    <button id="stopBtn" class="secondary" hidden>
       Stop Camera
-    &lt;/button&gt;
+    </button>
 
-    &lt;p class=&quot;small&quot;&gt;
+    <p class="small">
       KOLEJ VOKASIONAL TAWAU · RESIDENSI KVT
-    &lt;/p&gt;
-  &lt;/main&gt;
+    </p>
+  </main>
 
-&lt;script&gt;
+<script>
   const params = new URLSearchParams(location.search);
   const parentOrigin = params.get('parentOrigin');
 
@@ -179,13 +165,13 @@
       s.className,
       s.block ? 'Block ' + s.block : '',
       s.room ? 'Room ' + s.room : '',
-      result.outing &amp;&amp; result.outing.destination
+      result.outing && result.outing.destination
         ? 'Destination: ' + result.outing.destination : '',
-      result.outing &amp;&amp; result.outing.expectedReturn
+      result.outing && result.outing.expectedReturn
         ? 'Expected return: ' + result.outing.expectedReturn : ''
     ].filter(Boolean);
 
-    details.forEach(value =&gt; {
+    details.forEach(value => {
       const p = document.createElement('p');
       p.textContent = value;
       card.appendChild(p);
@@ -243,7 +229,7 @@
     }, parentOrigin);
   }
 
-  window.addEventListener('message', event =&gt; {
+  window.addEventListener('message', event => {
     if (event.origin !== parentOrigin) return;
     if (event.source !== window.opener) return;
 
@@ -280,7 +266,7 @@
       }
 
       const camera =
-        cameras.find(c =&gt; /back|rear|environment/i.test(c.label)) ||
+        cameras.find(c => /back|rear|environment/i.test(c.label)) ||
         cameras[0];
 
       await scanner.start(
@@ -289,7 +275,7 @@
           fps: 10,
           qrbox: { width: 230, height: 230 }
         },
-        decodedText =&gt; {
+        decodedText => {
           if (busy) return;
 
           const qrToken = String(decodedText || '').trim();
@@ -298,7 +284,7 @@
 
           sendScan(qrToken);
         },
-        () =&gt; {}
+        () => {}
       );
 
       cameraRunning = true;
@@ -329,9 +315,9 @@
   startBtn.addEventListener('click', startCamera);
   stopBtn.addEventListener('click', stopCamera);
 
-  window.addEventListener('beforeunload', () =&gt; {
-    if (scanner &amp;&amp; cameraRunning) {
-      scanner.stop().catch(() =&gt; {});
+  window.addEventListener('beforeunload', () => {
+    if (scanner && cameraRunning) {
+      scanner.stop().catch(() => {});
     }
   });
 
@@ -339,8 +325,6 @@
     startBtn.hidden = false;
     setStatus('Connected to RESIDENSI KVT. Tap Start Camera.');
   }
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;</pre>
+</script>
 </body>
 </html>
