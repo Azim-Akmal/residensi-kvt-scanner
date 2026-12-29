@@ -124,6 +124,10 @@
       Stop Camera
     </button>
 
+<button id="nextStudentBtn" class="primary" hidden>
+  Next Student
+</button>
+    
 <button id="testFeedbackBtn" class="secondary">
   Test Vibration / Sound
 </button>
@@ -146,6 +150,8 @@
   const resultBox = document.getElementById('result');
   const startBtn = document.getElementById('startBtn');
   const stopBtn = document.getElementById('stopBtn');
+  const nextStudentBtn =
+  document.getElementById('nextStudentBtn');
 const testFeedbackBtn =
   document.getElementById('testFeedbackBtn');
 
@@ -281,6 +287,18 @@ function testFeedback() {
     resultBox.appendChild(card);
   }
 
+function nextStudent() {
+  busy = false;
+
+  resultBox.replaceChildren();
+
+  nextStudentBtn.hidden = true;
+
+  setStatus('Camera ready. Scan the next student QR card.');
+}
+
+nextStudentBtn.addEventListener('click', nextStudent);
+  
   function validateConnection() {
     if (!window.opener || window.opener.closed) {
       setStatus('Please open this scanner from the RESIDENSI KVT web app.');
@@ -325,31 +343,48 @@ function testFeedback() {
     }, parentOrigin);
   }
 
-  window.addEventListener('message', event => {
-    if (event.origin !== parentOrigin) return;
-    if (event.source !== window.opener) return;
+ 
+window.addEventListener('message', event => {
+  if (event.origin !== parentOrigin) return;
+  if (event.source !== window.opener) return;
 
-    const data = event.data || {};
+  const data = event.data || {};
 
-    if (data.type !== 'RESIDENSI_KVT_SCAN_RESULT') return;
-
-    busy = false;
+  if (data.type !== 'RESIDENSI_KVT_SCAN_RESULT') return;
 
   if (data.result) {
-  showResult(data.result);
+    showResult(data.result);
 
-  // Vibrate only when the QR scan is successful.
- if (data.result.allowed === true) {
-  provideSuccessFeedback();
-} else {
-  provideErrorFeedback();
-}
+    if (data.result.allowed === true) {
+      // Successful scan: pause and wait for Next Student.
+      busy = true;
+      nextStudentBtn.hidden = false;
 
-  setStatus('Verification completed. Ready for next scan.');
-} else {
-  setStatus('No verification result received.');
-}
-  });
+      provideSuccessFeedback();
+
+      setStatus(
+        'Successful verification. Tap Next Student to continue.'
+      );
+
+    } else {
+      // Unsuccessful scan: automatically allow another scan.
+      busy = false;
+      nextStudentBtn.hidden = true;
+
+      provideErrorFeedback();
+
+      setStatus(
+        'Verification unsuccessful. Ready for another scan.'
+      );
+    }
+
+  } else {
+    busy = false;
+    nextStudentBtn.hidden = true;
+
+    setStatus('No verification result received.');
+  }
+});
 
  async function startCamera() {
   if (cameraRunning) return;
