@@ -1,480 +1,122 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RESIDENSI KVT - QR Scanner</title>
-
-  <script src="https://unpkg.com/html5-qrcode"></script>
-
-  
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
-
-    .scanner-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  margin-top: 12px;
-}
-
-.scanner-controls button {
-  width: 100%;
-  padding: 14px;
-  font-size: 16px;
-  font-weight: bold;
-}
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f3f6fa;
-      color: #142d4e;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 25px auto;
-      background: white;
-      padding: 24px;
-      border-radius: 18px;
-      box-shadow: 0 4px 20px #142d4e12;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 24px;
-    }
-
-    .subtitle {
-      color: #64748b;
-      font-size: 14px;
-      margin-bottom: 22px;
-    }
-
-    #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 12px;
-    }
-
-    .status {
-      margin-top: 18px;
-      padding: 16px;
-      background: #f3f6fa;
-      border-radius: 10px;
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .result {
-      margin-top: 16px;
-      padding: 18px;
-      border-radius: 12px;
-      background: #f3f6fa;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .success {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .error {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 9px;
-      padding: 14px;
-      margin-top: 12px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .primary {
-      background: #142d4e;
-      color: white;
-    }
-
-    .secondary {
-      background: #e8eef6;
-      color: #142d4e;
-    }
-
-    .small {
-      color: #64748b;
-      font-size: 12px;
-      text-align: center;
-      margin-top: 18px;
-    }
+    :root{--navy:#142D4E;--navy2:#1D416B;--bg:#F4F7FB;--green:#16834A;--red:#C0392B;--muted:#718096}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1e293b;min-height:100vh;padding:20px}
+    .wrap{max-width:620px;margin:0 auto}.header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px;border-radius:16px;text-align:center}.header h1{font-size:21px;margin:0 0 6px}.header p{font-size:12px;margin:0;color:#dce8f5}
+    .panel{background:#fff;border:1px solid #e5eaf1;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 8px 24px #142d4e0a}
+    .mode{font-weight:800;text-align:center;padding:12px;border-radius:10px;background:#edf2f7;color:var(--navy);margin-bottom:14px}.mode.exit{background:#e8f7ef;color:var(--green)}.mode.return{background:#fff0ef;color:var(--red)}
+    #reader{width:100%;min-height:250px;border:0!important;border-radius:12px;overflow:hidden}#reader video{border-radius:10px;object-fit:cover}
+    .status{padding:14px;border-radius:10px;background:#f4f7fb;text-align:center;font-size:14px;line-height:1.5;margin-top:14px}.status.success{background:#eaf8ef;color:#116b3c;border:1px solid #b8e1c6}.status.error{background:#fff1f0;color:#a72f24;border:1px solid #efc0bc}
+    .buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btn{border:0;border-radius:10px;padding:13px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--navy);color:#fff}.outline{background:#fff;color:var(--navy);border:1px solid #d5dde8}.next{display:none;width:100%;margin-top:14px;background:#16834a;color:#fff;padding:16px;font-size:16px}.small{font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin:14px 2px 0}
+    @media(max-width:480px){body{padding:12px}.header{padding:18px}.panel{padding:13px}.buttons{grid-template-columns:1fr}}
   </style>
 </head>
-
 <body>
-  <main class="container">
-    <h1>RESIDENSI KVT</h1>
-    <p class="subtitle">External Student QR Verification Scanner</p>
-
-    <div id="reader"></div>
-
-<div id="reader"></div>
-
-<div class="scanner-controls">
-  <button id="nextStudentBtn" class="primary" hidden>
-    Next Student ➜
-  </button>
-
-  <button id="stopBtn" class="secondary" hidden>
-    Stop Camera
-  </button>
-
-  <button id="startBtn" class="primary" hidden>
-    Start Camera
-  </button>
-</div>
-
-<div id="status" class="status">
-  Connecting to RESIDENSI KVT...
-</div>
-
-<div id="result"></div>
-
-
-    
-
-    
-    <p class="small">
-      KOLEJ VOKASIONAL TAWAU · RESIDENSI KVT
-    </p>
+  <main class="wrap">
+    <header class="header"><h1>RESIDENSI KVT</h1><p>Student Hostel Management System · QR Verification</p></header>
+    <section class="panel">
+      <div id="modeLabel" class="mode">CONNECTING TO RESIDENSI KVT…</div>
+      <div id="reader"></div>
+      <div id="status" class="status">Preparing camera scanner…</div>
+      <button id="nextBtn" class="btn next">NEXT STUDENT</button>
+      <div class="buttons">
+        <button id="startBtn" class="btn primary">START CAMERA</button>
+        <button id="stopBtn" class="btn outline">STOP CAMERA</button>
+      </div>
+      <p class="small">Keep this tab open while scanning. Verify the student's identity and the result shown before allowing movement.</p>
+    </section>
   </main>
-
 <script>
+(() => {
   const params = new URLSearchParams(location.search);
-  const parentOrigin = params.get('parentOrigin');
-
-  let scanner = null;
-  let busy = false;
-  let cameraRunning = false;
-  let connected = false;
-
-  const statusBox = document.getElementById('status');
-  const resultBox = document.getElementById('result');
+  const parentOrigin = params.get('parentOrigin') || '';
+  const mode = params.get('mode') || 'staff';
+  const action = (params.get('action') || 'APPROVAL').toUpperCase();
+  const allowedHosts = ['script.google.com'];
+  const isGoogleOrigin = (() => { try { const u = new URL(parentOrigin); return u.protocol === 'https:' && (allowedHosts.includes(u.hostname) || u.hostname.endsWith('.googleusercontent.com')); } catch(e) { return false; } })();
+  const validMode = (mode === 'staff' && action === 'APPROVAL') || (mode === 'security' && ['EXIT','RETURN'].includes(action));
+  const modeLabel = document.getElementById('modeLabel');
+  const statusEl = document.getElementById('status');
+  const nextBtn = document.getElementById('nextBtn');
   const startBtn = document.getElementById('startBtn');
   const stopBtn = document.getElementById('stopBtn');
-  const nextStudentBtn =
-  document.getElementById('nextStudentBtn');
+  let scanner = null, pausedForResult = false, activeRequestId = '';
 
-  function setStatus(message) {
-    statusBox.textContent = message;
-  }
-
-let audioContext = null;
-
-function initialiseAudio() {
-  try {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return false;
-
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-    }
-
-    if (audioContext.state === 'suspended') {
-      audioContext.resume().catch(() => {});
-    }
-
-    return true;
-  } catch (error) {
-    console.error('Audio initialisation failed:', error);
-    return false;
-  }
-}
-
-function playFeedbackSound(type = 'success') {
-  if (!audioContext || audioContext.state !== 'running') {
-    return;
-  }
-
-  try {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    // High tone for success, low tone for rejection.
-    oscillator.frequency.value =
-      type === 'success' ? 1000 : 350;
-
-    oscillator.type = 'sine';
-
-    const now = audioContext.currentTime;
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-
-    oscillator.start(now);
-    oscillator.stop(now + 0.27);
-  } catch (error) {
-    console.error('Sound playback failed:', error);
-  }
-}
-
-function provideSuccessFeedback() {
-  const vibrationSupported =
-    typeof navigator.vibrate === 'function';
-
-  let vibrationWorked = false;
-
-  if (vibrationSupported) {
-    vibrationWorked =
-      navigator.vibrate([200, 100, 200]) !== false;
-  }
-
-  // iPhone Safari uses sound because browser vibration
-  // is not reliably available.
-  if (!vibrationWorked) {
-    playFeedbackSound('success');
-  }
-}
-
-function provideErrorFeedback() {
-  playFeedbackSound('error');
-}
-
-
-
-  
-  function showResult(result) {
-    resultBox.replaceChildren();
-
-    const card = document.createElement('div');
-    card.className = 'result ' +
-      (result.allowed ? 'success' : 'error');
-
-    const heading = document.createElement('h2');
-    heading.textContent = result.message || 'Scan completed';
-    card.appendChild(heading);
-
-    const s = result.student || {};
-    const details = [
-      s.name,
-      s.studentId,
-      s.className,
-      s.block ? 'Block ' + s.block : '',
-      s.room ? 'Room ' + s.room : '',
-      result.outing && result.outing.destination
-        ? 'Destination: ' + result.outing.destination : '',
-      result.outing && result.outing.expectedReturn
-        ? 'Expected return: ' + result.outing.expectedReturn : ''
-    ].filter(Boolean);
-
-    details.forEach(value => {
-      const p = document.createElement('p');
-      p.textContent = value;
-      card.appendChild(p);
-    });
-
-    const note = document.createElement('p');
-    note.textContent =
-      'Please visually verify the student identity and result.';
-    card.appendChild(note);
-
-    resultBox.appendChild(card);
-  }
-
-function nextStudent() {
-  busy = false;
-
-  resultBox.replaceChildren();
-
-  nextStudentBtn.hidden = true;
-
-  setStatus('Camera ready. Scan the next student QR card.');
-}
-
-nextStudentBtn.addEventListener('click', nextStudent);
-  
+  function setStatus(message, type='') { statusEl.textContent = message; statusEl.className = 'status' + (type ? ' ' + type : ''); }
   function validateConnection() {
-    if (!window.opener || window.opener.closed) {
-      setStatus('Please open this scanner from the RESIDENSI KVT web app.');
-      return false;
+    if (!window.opener || !isGoogleOrigin || !validMode) {
+      modeLabel.textContent = 'CONNECTION NOT VALID';
+      setStatus('Please open this scanner using the Security QR Scanner or QR Scanner button inside RESIDENSI KVT.', 'error');
+      startBtn.disabled = true; return false;
     }
-
-    if (!parentOrigin) {
-      setStatus('Missing parent application address.');
-      return false;
-    }
-
-    try {
-      const u = new URL(parentOrigin);
-      const validHost =
-        u.hostname === 'script.google.com' ||
-        u.hostname.endsWith('.googleusercontent.com');
-
-      if (u.protocol !== 'https:' || !validHost) {
-        setStatus('Invalid RESIDENSI KVT application address.');
-        return false;
-      }
-    } catch (e) {
-      setStatus('Invalid parent application address.');
-      return false;
-    }
-
-    connected = true;
-    setStatus('Connected. Preparing camera...');
+    modeLabel.textContent = mode === 'security' ? (action === 'EXIT' ? 'SECURITY · STUDENT EXIT' : 'SECURITY · STUDENT RETURN') : 'WARDEN · OUTING APPROVAL';
+    modeLabel.className = 'mode' + (action === 'EXIT' ? ' exit' : action === 'RETURN' ? ' return' : '');
+    setStatus('Connection verified. Allow camera access, then scan a student QR card.');
     return true;
   }
-
   function sendScan(qrToken) {
-    if (!connected || !window.opener || busy) return;
-
-    busy = true;
-    setStatus('QR detected. Verifying student...');
-
-    window.opener.postMessage({
-      type: 'RESIDENSI_KVT_SCAN',
-      requestId: String(Date.now()),
-      qrToken: qrToken
-    }, parentOrigin);
+    activeRequestId = String(Date.now()) + '-' + Math.random().toString(36).slice(2,8);
+    window.opener.postMessage({type:'RESIDENSI_KVT_SCAN',requestId:activeRequestId,qrToken:String(qrToken||'').trim(),mode,action}, parentOrigin);
+    setStatus('QR captured. Waiting for RESIDENSI KVT verification…');
   }
-
- 
-window.addEventListener('message', event => {
-  if (event.origin !== parentOrigin) return;
-  if (event.source !== window.opener) return;
-
-  const data = event.data || {};
-
-  if (data.type !== 'RESIDENSI_KVT_SCAN_RESULT') return;
-
-  if (data.result) {
-    showResult(data.result);
-
-    if (data.result.allowed === true) {
-      // Successful scan: pause and wait for Next Student.
-      busy = true;
-      nextStudentBtn.hidden = false;
-
-      provideSuccessFeedback();
-
-      setStatus(
-        'Successful verification. Tap Next Student to continue.'
-      );
-
-    } else {
-      // Unsuccessful scan: automatically allow another scan.
-      busy = false;
-      nextStudentBtn.hidden = true;
-
-      provideErrorFeedback();
-
-      setStatus(
-        'Verification unsuccessful. Ready for another scan.'
-      );
-    }
-
-  } else {
-    busy = false;
-    nextStudentBtn.hidden = true;
-
-    setStatus('No verification result received.');
-  }
-});
-
- async function startCamera() {
-  if (cameraRunning) return;
-
-  // Initialise audio directly from the Start Camera button.
-  initialiseAudio();
-
-  try {
-      if (!window.Html5Qrcode) {
-        throw new Error('QR scanner library could not load.');
-      }
-
-      if (!validateConnection()) return;
-
-      scanner = scanner || new Html5Qrcode('reader');
-
-      const cameras = await Html5Qrcode.getCameras();
-
-      if (!cameras || !cameras.length) {
-        throw new Error('No camera found on this device.');
-      }
-
-      const camera =
-        cameras.find(c => /back|rear|environment/i.test(c.label)) ||
-        cameras[0];
-
-      await scanner.start(
-        camera.id,
-        {
-          fps: 10,
-          qrbox: { width: 230, height: 230 }
-        },
-        decodedText => {
-          if (busy) return;
-
-          const qrToken = String(decodedText || '').trim();
-
-          if (!qrToken) return;
-
-          sendScan(qrToken);
-        },
-        () => {}
-      );
-
-      cameraRunning = true;
-      startBtn.hidden = true;
-      stopBtn.hidden = false;
-      setStatus('Camera ready. Scan a student QR card.');
-    } catch (error) {
-      cameraRunning = false;
-      setStatus('Camera error: ' + (error.message || error));
-      startBtn.hidden = false;
-    }
-  }
-
   async function stopCamera() {
-    if (!scanner || !cameraRunning) return;
-
+    if (!scanner) return;
+    try { await scanner.stop(); } catch(e) {}
+    try { await scanner.clear(); } catch(e) {}
+    scanner = null;
+  }
+  async function startCamera() {
+    if (!validateConnection()) return;
+    await stopCamera();
+    pausedForResult = false; nextBtn.style.display = 'none';
+    if (!window.Html5Qrcode) { setStatus('QR scanner library could not load. Check your internet connection.', 'error'); return; }
+    scanner = new Html5Qrcode('reader');
+    setStatus('Starting camera…');
     try {
-      await scanner.stop();
-      cameraRunning = false;
-      stopBtn.hidden = true;
-      startBtn.hidden = false;
-      setStatus('Camera stopped.');
-    } catch (error) {
-      setStatus('Unable to stop camera: ' + error.message);
+      await scanner.start({facingMode:'environment'}, {fps:10,qrbox:{width:260,height:260},aspectRatio:1.0}, async decodedText => {
+        if (pausedForResult) return;
+        pausedForResult = true;
+        try { await scanner.pause(true); } catch(e) {}
+        sendScan(decodedText);
+      }, () => {});
+      setStatus('Camera is ready. Place the student QR code inside the frame.');
+    } catch(err) {
+      setStatus('Unable to start camera. Check browser camera permission and use HTTPS.', 'error');
     }
   }
-
-  startBtn.addEventListener('click', startCamera);
-  stopBtn.addEventListener('click', stopCamera);
-
-  window.addEventListener('beforeunload', () => {
-    if (scanner && cameraRunning) {
-      scanner.stop().catch(() => {});
+  async function nextStudent() {
+    nextBtn.style.display = 'none'; pausedForResult = false;
+    if (scanner) { try { await scanner.resume(); setStatus('Ready for the next student.'); return; } catch(e) {} }
+    startCamera();
+  }
+  window.addEventListener('message', async event => {
+    if (event.origin !== parentOrigin || event.source !== window.opener) return;
+    const data = event.data || {};
+    if (data.type !== 'RESIDENSI_KVT_SCAN_RESULT' || String(data.requestId||'') !== activeRequestId) return;
+    const result = data.result || {};
+    const student = result.student || {};
+    const summary = [result.message || 'Verification completed', student.name ? student.name : '', student.studentId ? 'ID: ' + student.studentId : ''].filter(Boolean).join('\n');
+    setStatus(summary, result.allowed ? 'success' : 'error');
+    if (result.allowed) {
+      nextBtn.style.display = 'block';
+    } else {
+      // Failed scans do not grant access; resume automatically for another card.
+      pausedForResult = false;
+      setTimeout(async () => { if (scanner) { try { await scanner.resume(); setStatus('Not approved. Ready to scan another card.', 'error'); } catch(e) {} } }, 900);
     }
   });
-
-  if (validateConnection()) {
-    startBtn.hidden = false;
-    setStatus('Connected to RESIDENSI KVT. Tap Start Camera.');
-  }
+  startBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', async () => { await stopCamera(); pausedForResult = false; nextBtn.style.display='none'; setStatus('Camera stopped.'); });
+  nextBtn.addEventListener('click', nextStudent);
+  validateConnection();
+  if (window.opener && isGoogleOrigin && validMode) startCamera();
+})();
 </script>
 </body>
 </html>
