@@ -12,7 +12,15 @@
     .panel{background:#fff;border:1px solid #e5eaf1;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 8px 24px #142d4e0a}
     .mode{font-weight:800;text-align:center;padding:12px;border-radius:10px;background:#edf2f7;color:var(--navy);margin-bottom:14px}.mode.exit{background:#e8f7ef;color:var(--green)}.mode.return{background:#fff0ef;color:var(--red)}
     #reader{width:100%;min-height:250px;border:0!important;border-radius:12px;overflow:hidden}#reader video{border-radius:10px;object-fit:cover}
-    .status{padding:14px;border-radius:10px;background:#f4f7fb;text-align:center;font-size:14px;line-height:1.5;margin-top:14px}.status.success{background:#eaf8ef;color:#116b3c;border:1px solid #b8e1c6}.status.error{background:#fff1f0;color:#a72f24;border:1px solid #efc0bc}
+   .status {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 18px;
+  border-radius: 12px;
+  text-align: center;
+  white-space: pre-line;
+}.status.success{background:#eaf8ef;color:#116b3c;border:1px solid #b8e1c6}.status.error{background:#fff1f0;color:#a72f24;border:1px solid #efc0bc}
     .buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btn{border:0;border-radius:10px;padding:13px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--navy);color:#fff}.outline{background:#fff;color:var(--navy);border:1px solid #d5dde8}.next{display:none;width:100%;margin-top:14px;background:#16834a;color:#fff;padding:16px;font-size:16px}.small{font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin:14px 2px 0}
     @media(max-width:480px){body{padding:12px}.header{padding:18px}.panel{padding:13px}.buttons{grid-template-columns:1fr}}
   </style>
@@ -108,7 +116,7 @@
     } else {
       // Failed scans do not grant access; resume automatically for another card.
       pausedForResult = false;
-      setTimeout(async () => { if (scanner) { try { await scanner.resume(); setStatus('Not approved. Ready to scan another card.', 'error'); } catch(e) {} } }, 900);
+      setTimeout(async () => { if (scanner) { try { await scanner.resume(); setStatus('Not approved. Ready to scan another card.', 'error'); } catch(e) {} } }, 5000);
     }
   });
   startBtn.addEventListener('click', startCamera);
