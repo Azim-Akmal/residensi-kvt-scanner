@@ -146,7 +146,12 @@
   function setStatus(message) {
     statusBox.textContent = message;
   }
-
+function vibrateOnSuccess() {
+  if ('vibrate' in navigator) {
+    navigator.vibrate(200);
+  }
+}
+  
   function showResult(result) {
     resultBox.replaceChildren();
 
@@ -239,12 +244,18 @@
 
     busy = false;
 
-    if (data.result) {
-      showResult(data.result);
-      setStatus('Verification completed. Ready for next scan.');
-    } else {
-      setStatus('No verification result received.');
-    }
+  if (data.result) {
+  showResult(data.result);
+
+  // Vibrate only when the QR scan is successful.
+  if (data.result.allowed === true) {
+    vibrateOnSuccess();
+  }
+
+  setStatus('Verification completed. Ready for next scan.');
+} else {
+  setStatus('No verification result received.');
+}
   });
 
   async function startCamera() {
