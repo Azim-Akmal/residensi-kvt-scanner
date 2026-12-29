@@ -111,11 +111,16 @@
 
     <div id="reader"></div>
 
-    <div id="status" class="status">
-      Connecting to RESIDENSI KVT...
-    </div>
+<div id="status" class="status">
+  Connecting to RESIDENSI KVT...
+</div>
 
-    <div id="result"></div>
+<div id="result"></div>
+
+<button id="nextStudentBtn" class="primary" hidden>
+  <span>Next Student</span>
+  <span style="margin-left:8px;">➜</span>
+</button>
 
     <button id="startBtn" class="primary" hidden>
       Start Camera
@@ -125,13 +130,9 @@
       Stop Camera
     </button>
 
-<button id="nextStudentBtn" class="primary" hidden>
-  Next Student
-</button>
+
     
-<button id="testFeedbackBtn" class="secondary">
-  Test Vibration / Sound
-</button>
+
     
     <p class="small">
       KOLEJ VOKASIONAL TAWAU · RESIDENSI KVT
@@ -153,11 +154,7 @@
   const stopBtn = document.getElementById('stopBtn');
   const nextStudentBtn =
   document.getElementById('nextStudentBtn');
-const testFeedbackBtn =
-  document.getElementById('testFeedbackBtn');
 
-testFeedbackBtn.addEventListener('click', testFeedback);
-  
   function setStatus(message) {
     statusBox.textContent = message;
   }
@@ -239,15 +236,7 @@ function provideErrorFeedback() {
   playFeedbackSound('error');
 }
 
-function testFeedback() {
-  initialiseAudio();
 
-  if (typeof navigator.vibrate === 'function') {
-    navigator.vibrate([300, 150, 300]);
-  }
-
-  playFeedbackSound('success');
-}
 
   
   function showResult(result) {
