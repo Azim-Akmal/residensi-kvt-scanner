@@ -124,6 +124,10 @@
       Stop Camera
     </button>
 
+<button id="testFeedbackBtn" class="secondary">
+  Test Vibration / Sound
+</button>
+    
     <p class="small">
       KOLEJ VOKASIONAL TAWAU · RESIDENSI KVT
     </p>
@@ -142,15 +146,102 @@
   const resultBox = document.getElementById('result');
   const startBtn = document.getElementById('startBtn');
   const stopBtn = document.getElementById('stopBtn');
+const testFeedbackBtn =
+  document.getElementById('testFeedbackBtn');
 
+testFeedbackBtn.addEventListener('click', testFeedback);
+  
   function setStatus(message) {
     statusBox.textContent = message;
   }
-function vibrateOnSuccess() {
-  if ('vibrate' in navigator) {
-    navigator.vibrate(200);
+
+let audioContext = null;
+
+function initialiseAudio() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return false;
+
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().catch(() => {});
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Audio initialisation failed:', error);
+    return false;
   }
 }
+
+function playFeedbackSound(type = 'success') {
+  if (!audioContext || audioContext.state !== 'running') {
+    return;
+  }
+
+  try {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    // High tone for success, low tone for rejection.
+    oscillator.frequency.value =
+      type === 'success' ? 1000 : 350;
+
+    oscillator.type = 'sine';
+
+    const now = audioContext.currentTime;
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.27);
+  } catch (error) {
+    console.error('Sound playback failed:', error);
+  }
+}
+
+function provideSuccessFeedback() {
+  const vibrationSupported =
+    typeof navigator.vibrate === 'function';
+
+  let vibrationWorked = false;
+
+  if (vibrationSupported) {
+    vibrationWorked =
+      navigator.vibrate([200, 100, 200]) !== false;
+  }
+
+  // iPhone Safari uses sound because browser vibration
+  // is not reliably available.
+  if (!vibrationWorked) {
+    playFeedbackSound('success');
+  }
+}
+
+function provideErrorFeedback() {
+  playFeedbackSound('error');
+}
+
+function testFeedback() {
+  initialiseAudio();
+
+  if (typeof navigator.vibrate === 'function') {
+    navigator.vibrate([300, 150, 300]);
+  }
+
+  playFeedbackSound('success');
+}
+
   
   function showResult(result) {
     resultBox.replaceChildren();
@@ -248,9 +339,11 @@ function vibrateOnSuccess() {
   showResult(data.result);
 
   // Vibrate only when the QR scan is successful.
-  if (data.result.allowed === true) {
-    vibrateOnSuccess();
-  }
+ if (data.result.allowed === true) {
+  provideSuccessFeedback();
+} else {
+  provideErrorFeedback();
+}
 
   setStatus('Verification completed. Ready for next scan.');
 } else {
@@ -258,10 +351,13 @@ function vibrateOnSuccess() {
 }
   });
 
-  async function startCamera() {
-    if (cameraRunning) return;
+ async function startCamera() {
+  if (cameraRunning) return;
 
-    try {
+  // Initialise audio directly from the Start Camera button.
+  initialiseAudio();
+
+  try {
       if (!window.Html5Qrcode) {
         throw new Error('QR scanner library could not load.');
       }
