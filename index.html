@@ -10,6 +10,21 @@
 
   
   <style>
+
+    .scanner-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.scanner-controls button {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: bold;
+}
     * { box-sizing: border-box; }
 
     body {
@@ -111,24 +126,27 @@
 
     <div id="reader"></div>
 
+<div id="reader"></div>
+
+<div class="scanner-controls">
+  <button id="nextStudentBtn" class="primary" hidden>
+    Next Student ➜
+  </button>
+
+  <button id="stopBtn" class="secondary" hidden>
+    Stop Camera
+  </button>
+
+  <button id="startBtn" class="primary" hidden>
+    Start Camera
+  </button>
+</div>
+
 <div id="status" class="status">
   Connecting to RESIDENSI KVT...
 </div>
 
 <div id="result"></div>
-
-<button id="nextStudentBtn" class="primary" hidden>
-  <span>Next Student</span>
-  <span style="margin-left:8px;">➜</span>
-</button>
-
-    <button id="startBtn" class="primary" hidden>
-      Start Camera
-    </button>
-
-    <button id="stopBtn" class="secondary" hidden>
-      Stop Camera
-    </button>
 
 
     
