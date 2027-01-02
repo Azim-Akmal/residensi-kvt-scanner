@@ -48,7 +48,9 @@
   const action = (params.get('action') || 'APPROVAL').toUpperCase();
   const allowedHosts = ['script.google.com'];
   const isGoogleOrigin = (() => { try { const u = new URL(parentOrigin); return u.protocol === 'https:' && (allowedHosts.includes(u.hostname) || u.hostname.endsWith('.googleusercontent.com')); } catch(e) { return false; } })();
-  const validMode = (mode === 'staff' && action === 'APPROVAL') || (mode === 'security' && ['EXIT','RETURN'].includes(action));
+  const validMode =
+  (mode === 'staff' && ['APPROVAL', 'EXIT', 'RETURN'].includes(action)) ||
+  (mode === 'security' && ['EXIT', 'RETURN'].includes(action));
   const modeLabel = document.getElementById('modeLabel');
   const statusEl = document.getElementById('status');
   const nextBtn = document.getElementById('nextBtn');
@@ -63,7 +65,20 @@
       setStatus('Please open this scanner using the Security QR Scanner or QR Scanner button inside RESIDENSI KVT.', 'error');
       startBtn.disabled = true; return false;
     }
-    modeLabel.textContent = mode === 'security' ? (action === 'EXIT' ? 'SECURITY · STUDENT EXIT' : 'SECURITY · STUDENT RETURN') : 'WARDEN · OUTING APPROVAL';
+   if (mode === 'security') {
+  modeLabel.textContent = action === 'EXIT'
+    ? 'SECURITY · STUDENT EXIT'
+    : 'SECURITY · STUDENT RETURN';
+
+} else if (action === 'APPROVAL') {
+  modeLabel.textContent = 'WARDEN · OUTING APPROVAL';
+
+} else if (action === 'EXIT') {
+  modeLabel.textContent = 'WARDEN · STUDENT EXIT';
+
+} else if (action === 'RETURN') {
+  modeLabel.textContent = 'WARDEN · STUDENT RETURN';
+}
     modeLabel.className = 'mode' + (action === 'EXIT' ? ' exit' : action === 'RETURN' ? ' return' : '');
     setStatus('Connection verified. Allow camera access, then scan a student QR card.');
     return true;
